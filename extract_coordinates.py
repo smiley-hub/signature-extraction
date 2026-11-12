@@ -62,7 +62,7 @@ def read_coordinates(stream, source):
             # Keep time and position together, with names so their meaning is clear.
             # Example row '7 6997 25491 ...' becomes:
             # {"Ti": 7, "X": 6997, "Y": 25491}.
-            # Ti is the recorded timestamp, NOT a duration. Preserve its original
+            # Ti is the recorded timestamp in milliseconds, NOT a duration.
             points.append({
                 "Ti": int(fields[columns.index("Ti")]),
                 "X": int(fields[columns.index("X")]),
