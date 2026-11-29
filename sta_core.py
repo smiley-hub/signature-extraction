@@ -1,11 +1,43 @@
-"""Python 3 port of the two-pass STA core, preserving upstream function names.
 
-Source: https://github.com/smiley-hub/STA/blob/8c3939e4acbcc524babdaadb08a0f20378470d47/STA.py
-Original authors: Sukru Eraslan and collaborators; see STA_PROVENANCE.md.
-Changes: explicit area names instead of a global file, list(dict.keys()) for
-Python 3, and a ValueError instead of terminating the interpreter.
-Handwriting preparation and plotting live in handwriting_sta.py.
-"""
+def run_sta(sequences, area_names):
+    """Return a trending label sequence from recording -> [region, duration] pairs."""
+    if not sequences:
+        raise ValueError("Provide at least one recording for STA.")
+
+    # First pass: number visits and retain significant area instances.
+    numbered_sequences = {}
+    for recording_name, sequence in sequences.items():
+        if not sequence:
+            raise ValueError(f"Recording {recording_name} has no region-duration pairs.")
+        for region, duration in sequence:
+            if region not in area_names:
+                raise ValueError(f"Unknown region: {region}")
+            if duration < 0:
+                raise ValueError("Durations cannot be negative.")
+        numbered_sequences[recording_name] = getNumberedSequence(sequence, area_names)
+
+    threshold = calculateImportanceThreshold(numbered_sequences)
+    important_areas = updateAoIsFlag(
+        getNumberDurationOfAoIs(numbered_sequences), threshold
+    )
+    filtered_sequences = removeInsignificantAoIs(numbered_sequences, important_areas)
+
+    # Second pass: score and order the retained area instances.
+    areas = getExistingAoIList(filtered_sequences)
+    scored_sequences = calculateNumberDurationOfFixationsAndNSV(filtered_sequences)
+    areas = calculateTotalNumberDurationofFixationsandNSV(areas, scored_sequences)
+    final_areas = getValueableAoIs(areas)
+    final_areas.sort(key=lambda area: (area[4], area[3], area[2]), reverse=True)
+
+    # Keep whole labels (including "10", "11", "12") when removing repeats.
+    trending_path = []
+    for area in final_areas:
+        region = area[0]
+        if not trending_path or trending_path[-1] != region:
+            trending_path.append(region)
+
+    return trending_path
+
 
 def getNumberedSequence (Sequence, AoINames):
     numberedSequence = []
