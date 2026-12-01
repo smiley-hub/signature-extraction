@@ -32,7 +32,7 @@ def read_coordinates(file_path):
             values = line.split()
             if len(values) != len(column_names):
                 raise ValueError(f"Line {line_number}: expected {len(column_names)} values.")
-
+#we take the coordinates and store them into a dictionary  and then i later pass them to a list 
             coordinate = {}
             try:
                 for column_index in range(len(column_names)):
@@ -158,12 +158,44 @@ def create_sequence_from_assigned_regions(assigned_regions,coordinates):
         print("Final point omitted from the sequence: no next timestamp.")
 
     return sequence
+def get_largest_value(coordinates):
+    """Return the largest x and y values from the loaded coordinates."""
+    if not coordinates:
+        raise ValueError("Provide at least one coordinate.")
 
+    max_value_x = coordinates[0]["x"]
+    max_value_y = coordinates[0]["y"]
+    for coordinate in coordinates:
+        if coordinate["x"] > max_value_x:
+            max_value_x = coordinate["x"]
+        if coordinate["y"] > max_value_y:
+            max_value_y = coordinate["y"]
+    return max_value_x, max_value_y
+        
+def get_smallest_value (coordinates):
+    """Return the smallest x and y values from the loaded coordinates."""
+    if not coordinates:
+        raise ValueError("Provide at least one coordinate.")
+
+    min_value_x = coordinates[0]["x"]
+    min_value_y = coordinates[0]["y"]
+    for coordinate in coordinates:
+        if coordinate["x"] < min_value_x:
+            min_value_x = coordinate["x"]
+        if coordinate["y"] < min_value_y:
+            min_value_y = coordinate["y"]
+    return min_value_x, min_value_y
 
 if __name__ == "__main__":
     # Change this path to load another MEDDRAW file.
     file_path = r"C:\Users\LENOVO\Downloads\CNG 491\EA_HW16.tst.txt"
     coordinates = read_coordinates(file_path)
+    max_x_value, max_y_value = get_largest_value(coordinates)
+    print("Largest x value:", max_x_value)
+    print("Largest y value:", max_y_value)
+    min_x_value, min_y_value = get_smallest_value(coordinates)
+    print("Smallest x value:", min_x_value)
+    print("Smallest y value:", min_y_value)
 
     print("Coordinates loaded:", len(coordinates))
     print("First five coordinates:")
@@ -171,14 +203,14 @@ if __name__ == "__main__":
         print(coordinate)
 
     xmin, xmax, ymin, ymax = read_grid_boundaries(file_path)
-    print("Grid boundaries:", xmin, xmax, ymin, ymax)
+    print("Grid boundaries:", min_x_value, max_x_value, min_y_value, max_y_value)
 
     grid = create_grid()
     print("Grid:")
     for row in grid:
         print(" ".join(row))
 
-    grid, assigned_regions = assign_coordinates_to_grid(grid, coordinates, xmin, xmax, ymin, ymax)
+    grid, assigned_regions = assign_coordinates_to_grid(grid, coordinates, min_x_value, max_x_value, min_y_value, max_y_value)
     sequence = create_sequence_from_assigned_regions(assigned_regions, coordinates)
 
     # One entry per recording; more recordings can be added for STA analysis.
