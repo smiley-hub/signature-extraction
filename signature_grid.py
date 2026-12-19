@@ -85,8 +85,11 @@ def create_grid():
     for letter in "abcdefghijklmnopqrstuvwxyz":
         labels.append(letter)
 
-    for number in range(1, 13):
+    for number in range(1, 10):
         labels.append(str(number))
+
+    for char in "$%&":
+        labels.append(char)
 
     grid = []
     label_index = 0
@@ -123,7 +126,7 @@ def assign_coordinates_to_grid(grid, coordinates, xmin, xmax, ymin, ymax):
         assigned_regions.append(region)
         print(f"Point ({x}, {y}) -> row {row_index}, column {column_index} -> region {region}")
 
-    return grid, assigned_regions
+    return assigned_regions
 
 
 def create_sequence_from_assigned_regions(assigned_regions,coordinates):
@@ -188,7 +191,7 @@ def get_smallest_value (coordinates):
 
 if __name__ == "__main__":
     # Change this path to load another MEDDRAW file.
-    file_path = r"C:\Users\LENOVO\Downloads\CNG 491\EA_HW16.tst.txt"
+    file_path = r"C:\Users\Admin\Documents\CNG 491\Database\Database\E001\EA_HW-06-01-2017-12-55-08\EA_HW7.tst"
     coordinates = read_coordinates(file_path)
     max_x_value, max_y_value = get_largest_value(coordinates)
     print("Largest x value:", max_x_value)
@@ -210,7 +213,7 @@ if __name__ == "__main__":
     for row in grid:
         print(" ".join(row))
 
-    grid, assigned_regions = assign_coordinates_to_grid(grid, coordinates, min_x_value, max_x_value, min_y_value, max_y_value)
+    assigned_regions = assign_coordinates_to_grid(grid, coordinates, min_x_value, max_x_value, min_y_value, max_y_value)
     sequence = create_sequence_from_assigned_regions(assigned_regions, coordinates)
 
     # One entry per recording; more recordings can be added for STA analysis.
@@ -228,6 +231,22 @@ if __name__ == "__main__":
     print("Recordings analysed:", len(sequences))
     print("Trending path:", " -> ".join(trending_path))
 
+
+
+
+def dataframe_to_coordinates(df):
+    """Convert signature DataFrame into the coordinate format used by the grid."""
+
+    coordinates = []
+
+    for _, row in df.iterrows():
+        coordinates.append({
+            "time": int(row["Ti"]),
+            "x": int(row["X"]),
+            "y": int(row["Y"])
+        })
+
+    return coordinates
 
 
 
